@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Prompt Library
 
-## Getting Started
+Application Next.js pour gerer une bibliotheque de prompts:
+- front public en cards avec recherche/filtrage (`/` et `/prompts`)
+- espace admin CRUD (`/admin/prompts`)
+- CRUD des categories (`/admin/categories`)
+- auth admin (`/login`) via Supabase ou mode local
 
-First, run the development server:
+## Setup rapide
 
+1. Copier les variables d'environnement:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Choisir un mode de connexion:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Mode A - PostgreSQL local (v13)
+- definir `DATABASE_URL`
+- definir `LOCAL_ADMIN_USERNAME` et `LOCAL_ADMIN_PASSWORD`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Exemple:
+```env
+DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/prompt_library
+LOCAL_ADMIN_USERNAME=admin
+LOCAL_ADMIN_PASSWORD=change-me
+```
 
-## Learn More
+### Mode B - Supabase
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `ADMIN_EMAILS` (emails autorises pour l'admin, separes par virgule)
 
-To learn more about Next.js, take a look at the following resources:
+3. Creer les tables en base:
+- executer [`supabase/schema.sql`](supabase/schema.sql)
+  - inclut les tables `prompts` et `categories`
+- optionnel: precharger des donnees d'exemple avec [`supabase/seed.sql`](supabase/seed.sql)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. Si mode Supabase: creer au moins un utilisateur dans Supabase Auth:
+- Dashboard Supabase > Authentication > Users
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+5. Lancer l'app:
+```bash
+npm run dev
+```
 
-## Deploy on Vercel
+6. Creer des categories dans l'admin avant de creer des prompts:
+- `/admin/categories`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Seed Supabase
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Dans le SQL Editor Supabase:
+1. Executer `supabase/schema.sql`
+2. Executer `supabase/seed.sql`
+
+Le seed ajoute 3 categories et 3 prompts d'exemple (dont 2 publies).
+
+## Routes
+
+- `/` liste publique (cards + recherche + filtre categorie)
+- `/prompts` alias public (cards + recherche + filtre categorie)
+- `/prompts/[id]` detail public
+- `/login` connexion admin
+- `/admin/prompts` CRUD admin
+- `/admin/prompts/new` creation
+- `/admin/prompts/[id]/edit` edition
+- `/admin/categories` CRUD categories
+- `/admin/categories/new` creation categorie
+- `/admin/categories/[id]/edit` edition categorie
