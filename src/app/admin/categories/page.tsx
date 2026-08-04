@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { browserGetAllCategories } from "@/lib/browser-db";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { deleteCategory } from "@/lib/categories-repository";
 import type { CategoryItem } from "@/types/category";
 
 export default function AdminCategoriesPage() {
@@ -34,9 +34,7 @@ export default function AdminCategoriesPage() {
 
   async function removeCategory(id: string) {
     try {
-      const supabase = createSupabaseBrowserClient();
-      const { error: deleteError } = await supabase.from("categories").delete().eq("id", id);
-      if (deleteError) throw deleteError;
+      await deleteCategory(id);
       await load();
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Erreur inconnue");

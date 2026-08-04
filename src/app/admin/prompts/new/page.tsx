@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { browserGetAllCategories } from "@/lib/browser-db";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { createPrompt } from "@/lib/prompts-repository";
 import type { CategoryItem } from "@/types/category";
 
 export default function NewPromptPage() {
@@ -29,15 +29,7 @@ export default function NewPromptPage() {
         .filter(Boolean);
       const published = formData.get("published") === "on";
 
-      const supabase = createSupabaseBrowserClient();
-      const { error: createError } = await supabase.from("prompts").insert({
-        title,
-        content,
-        category_id: categoryId,
-        tags,
-        published,
-      });
-      if (createError) throw createError;
+      await createPrompt({ title, content, categoryId, tags, published });
 
       router.push("/admin/prompts");
     } catch (e: unknown) {

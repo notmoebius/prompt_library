@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { browserGetAllPrompts } from "@/lib/browser-db";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { deletePrompt } from "@/lib/prompts-repository";
 import type { PromptItem } from "@/types/prompt";
 
 export default function AdminPromptsPage() {
@@ -15,13 +15,6 @@ export default function AdminPromptsPage() {
 
   async function load() {
     try {
-      const supabase = createSupabaseBrowserClient();
-      const { data } = await supabase.auth.getUser();
-      if (!data.user) {
-        router.push("/login");
-        return;
-      }
-
       const items = await browserGetAllPrompts();
       setPrompts(items);
       setError(null);
@@ -34,14 +27,11 @@ export default function AdminPromptsPage() {
 
   useEffect(() => {
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function removePrompt(id: string) {
     try {
-      const supabase = createSupabaseBrowserClient();
-      const { error: deleteError } = await supabase.from("prompts").delete().eq("id", id);
-      if (deleteError) throw deleteError;
+      await deletePrompt(id);
       await load();
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Erreur inconnue");
@@ -49,8 +39,6 @@ export default function AdminPromptsPage() {
   }
 
   async function logout() {
-    const supabase = createSupabaseBrowserClient();
-    await supabase.auth.signOut();
     router.push("/login");
   }
 

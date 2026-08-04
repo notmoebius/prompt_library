@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { browserGetAllCategories } from "@/lib/browser-db";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { updateCategory } from "@/lib/categories-repository";
 import { toSlug } from "@/lib/slug";
 import type { CategoryItem } from "@/types/category";
 
@@ -32,12 +32,7 @@ export default function EditCategoryPage() {
       const description = String(formData.get("description") ?? "").trim() || null;
       const slug = toSlug(name);
 
-      const supabase = createSupabaseBrowserClient();
-      const { error: updateError } = await supabase
-        .from("categories")
-        .update({ name, slug, description, updated_at: new Date().toISOString() })
-        .eq("id", id);
-      if (updateError) throw updateError;
+      await updateCategory(id, { name, slug, description });
       router.push("/admin/categories");
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Erreur inconnue");

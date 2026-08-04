@@ -4,33 +4,14 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PromptCard } from "@/components/prompt-card";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { getPublishedPrompts } from "@/lib/prompts-repository";
 import type { PromptItem } from "@/types/prompt";
-
-type PromptQueryRow = {
-  id: string;
-  title: string;
-  content: string;
-  category_id: string;
-  tags: string[] | null;
-  published: boolean;
-  created_at: string;
-  updated_at: string;
-  categories?: { name: string } | Array<{ name: string }> | null;
-};
 
 type PublicPromptsClientProps = {
   basePath: "/" | "/prompts";
   initialPrompts: PromptItem[];
   initialError?: string;
 };
-
-function getCategoryName(row: PromptQueryRow) {
-  if (Array.isArray(row.categories)) {
-    return row.categories[0]?.name ?? "Sans categorie";
-  }
-  return row.categories?.name ?? "Sans categorie";
-}
 
 export function PublicPromptsClient({
   basePath,
@@ -64,33 +45,14 @@ export function PublicPromptsClient({
   );
 
   async function refreshFromSupabase() {
-    const supabase = createSupabaseBrowserClient();
-    const { data, error: fetchError } = await supabase
-      .from("prompts")
-      .select("id,title,content,category_id,tags,published,created_at,updated_at,categories(name)")
-      .eq("published", true)
-      .order("updated_at", { ascending: false });
-
-    if (fetchError) {
-      setError(`Chargement Supabase impossible: ${fetchError.message}`);
-      return;
+    try {
+      const nextPrompts = await getPublishedPrompts();
+      setError(undefined);
+      setAllPrompts(nextPrompts);
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : "Erreur inconnue";
+      setError(`Chargement impossible: ${message}`);
     }
-
-    const rows = (data ?? []) as PromptQueryRow[];
-    const nextPrompts = rows.map((row) => ({
-      id: row.id,
-      title: row.title,
-      content: row.content,
-      categoryId: row.category_id,
-      category: getCategoryName(row),
-      tags: row.tags ?? [],
-      published: row.published,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-    }));
-
-    setError(undefined);
-    setAllPrompts(nextPrompts);
   }
 
   useEffect(() => {

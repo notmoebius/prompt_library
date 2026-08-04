@@ -1,8 +1,5 @@
-import type { CategoryRow } from "@/lib/supa-types";
 import { isLocalPostgresMode } from "@/lib/env";
 import { getPostgresPool } from "@/lib/postgres";
-import { formatSupabaseError } from "@/lib/supabase-error";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { CategoryItem } from "@/types/category";
 
 type CategoryMutationInput = {
@@ -10,17 +7,6 @@ type CategoryMutationInput = {
   slug: string;
   description: string | null;
 };
-
-function fromRow(row: CategoryRow): CategoryItem {
-  return {
-    id: row.id,
-    name: row.name,
-    slug: row.slug,
-    description: row.description,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-  };
-}
 
 function fromLocalRow(row: {
   id: string;
@@ -47,14 +33,7 @@ export async function getAllCategories(): Promise<CategoryItem[]> {
     return result.rows.map((row) => fromLocalRow(row));
   }
 
-  const supabase = createSupabaseAdminClient();
-  const { data, error } = await supabase.from("categories").select("*").order("name");
-
-  if (error) {
-    throw new Error(formatSupabaseError("Failed to load categories", error));
-  }
-
-  return (data ?? []).map((row) => fromRow(row as CategoryRow));
+  throw new Error("Supabase mode is no longer supported. Configure DATABASE_URL and use PostgreSQL.");
 }
 
 export async function getCategoryById(id: string): Promise<CategoryItem | null> {
@@ -64,14 +43,7 @@ export async function getCategoryById(id: string): Promise<CategoryItem | null> 
     return result.rows[0] ? fromLocalRow(result.rows[0]) : null;
   }
 
-  const supabase = createSupabaseAdminClient();
-  const { data, error } = await supabase.from("categories").select("*").eq("id", id).maybeSingle();
-
-  if (error) {
-    throw new Error(formatSupabaseError("Failed to load category", error));
-  }
-
-  return data ? fromRow(data as CategoryRow) : null;
+  throw new Error("Supabase mode is no longer supported. Configure DATABASE_URL and use PostgreSQL.");
 }
 
 export async function createCategory(input: CategoryMutationInput): Promise<void> {
@@ -84,12 +56,7 @@ export async function createCategory(input: CategoryMutationInput): Promise<void
     return;
   }
 
-  const supabase = createSupabaseAdminClient();
-  const { error } = await supabase.from("categories").insert(input);
-
-  if (error) {
-    throw new Error(formatSupabaseError("Failed to create category", error));
-  }
+  throw new Error("Supabase mode is no longer supported. Configure DATABASE_URL and use PostgreSQL.");
 }
 
 export async function updateCategory(id: string, input: CategoryMutationInput): Promise<void> {
@@ -102,15 +69,7 @@ export async function updateCategory(id: string, input: CategoryMutationInput): 
     return;
   }
 
-  const supabase = createSupabaseAdminClient();
-  const { error } = await supabase
-    .from("categories")
-    .update({ ...input, updated_at: new Date().toISOString() })
-    .eq("id", id);
-
-  if (error) {
-    throw new Error(formatSupabaseError("Failed to update category", error));
-  }
+  throw new Error("Supabase mode is no longer supported. Configure DATABASE_URL and use PostgreSQL.");
 }
 
 export async function deleteCategory(id: string): Promise<void> {
@@ -120,10 +79,5 @@ export async function deleteCategory(id: string): Promise<void> {
     return;
   }
 
-  const supabase = createSupabaseAdminClient();
-  const { error } = await supabase.from("categories").delete().eq("id", id);
-
-  if (error) {
-    throw new Error(formatSupabaseError("Failed to delete category", error));
-  }
+  throw new Error("Supabase mode is no longer supported. Configure DATABASE_URL and use PostgreSQL.");
 }

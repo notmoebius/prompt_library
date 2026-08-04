@@ -1,9 +1,9 @@
 # Prompt Library
 
-Application Next.js pour gerer une bibliotheque de prompts:
+Application Next.js pour gérer une bibliothèque de prompts:
 - front public en cards avec recherche/filtrage (`/` et `/prompts`)
 - espace admin CRUD (`/admin/prompts`)
-- CRUD des categories (`/admin/categories`)
+- CRUD des catégories (`/admin/categories`)
 - auth admin (`/login`) via Supabase ou mode local
 
 ## Setup rapide
@@ -16,8 +16,8 @@ cp .env.example .env.local
 2. Choisir un mode de connexion:
 
 ### Mode A - PostgreSQL local (v13)
-- definir `DATABASE_URL`
-- definir `LOCAL_ADMIN_USERNAME` et `LOCAL_ADMIN_PASSWORD`
+- définir `DATABASE_URL`
+- définir `LOCAL_ADMIN_USERNAME` et `LOCAL_ADMIN_PASSWORD`
 
 Exemple:
 ```env
@@ -30,41 +30,49 @@ LOCAL_ADMIN_PASSWORD=change-me
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
-- `ADMIN_EMAILS` (emails autorises pour l'admin, separes par virgule)
+- `ADMIN_EMAILS` (emails autorisés pour l'admin, séparés par virgule)
 
-3. Creer les tables en base:
-- executer [`supabase/schema.sql`](supabase/schema.sql)
+3. Créer les tables en base:
+- exécuter [`supabase/schema.sql`](supabase/schema.sql)
   - inclut les tables `prompts` et `categories`
-- optionnel: precharger des donnees d'exemple avec [`supabase/seed.sql`](supabase/seed.sql)
+- optionnel: précharger des données d'exemple avec [`supabase/seed.sql`](supabase/seed.sql)
 
-4. Si mode Supabase: creer au moins un utilisateur dans Supabase Auth:
-- Dashboard Supabase > Authentication > Users
+4. Si mode Supabase: créer au moins un utilisateur dans Supabase Auth.
 
 5. Lancer l'app:
 ```bash
 npm run dev
 ```
 
-6. Creer des categories dans l'admin avant de creer des prompts:
+6. Créer des catégories dans l'admin avant de créer des prompts:
 - `/admin/categories`
 
-## Seed Supabase
+## PostgreSQL 13 via Podman
 
-Dans le SQL Editor Supabase:
-1. Executer `supabase/schema.sql`
-2. Executer `supabase/seed.sql`
+Lancer le conteneur PostgreSQL 13 avec :
+```bash
+podman compose up -d
+```
 
-Le seed ajoute 3 categories et 3 prompts d'exemple (dont 2 publies).
+Puis vérifier l'état :
+```bash
+podman ps
+```
+
+La base sera disponible sur `127.0.0.1:5432` avec les identifiants :
+- utilisateur: `postgres`
+- mot de passe: `postgres`
+- base: `prompt_library`
 
 ## Routes
 
-- `/` liste publique (cards + recherche + filtre categorie)
-- `/prompts` alias public (cards + recherche + filtre categorie)
-- `/prompts/[id]` detail public
+- `/` liste publique (cards + recherche + filtre catégorie)
+- `/prompts` alias public (cards + recherche + filtre catégorie)
+- `/prompts/[id]` détail public
 - `/login` connexion admin
 - `/admin/prompts` CRUD admin
-- `/admin/prompts/new` creation
-- `/admin/prompts/[id]/edit` edition
-- `/admin/categories` CRUD categories
-- `/admin/categories/new` creation categorie
-- `/admin/categories/[id]/edit` edition categorie
+- `/admin/prompts/new` création
+- `/admin/prompts/[id]/edit` édition
+- `/admin/categories` CRUD catégories
+- `/admin/categories/new` création catégorie
+- `/admin/categories/[id]/edit` édition catégorie

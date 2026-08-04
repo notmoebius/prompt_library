@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { browserGetAllCategories, browserGetPromptById } from "@/lib/browser-db";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { updatePrompt } from "@/lib/prompts-repository";
 import type { CategoryItem } from "@/types/category";
 
 export default function EditPromptPage() {
@@ -51,20 +51,7 @@ export default function EditPromptPage() {
         .filter(Boolean);
       const published = formData.get("published") === "on";
 
-      const supabase = createSupabaseBrowserClient();
-      const { error: updateError } = await supabase
-        .from("prompts")
-        .update({
-          title,
-          content,
-          category_id: categoryId,
-          tags,
-          published,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", id);
-
-      if (updateError) throw updateError;
+      await updatePrompt(id, { title, content, categoryId, tags, published });
       router.push("/admin/prompts");
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Erreur inconnue");

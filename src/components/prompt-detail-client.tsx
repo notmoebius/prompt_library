@@ -2,31 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { getPromptById } from "@/lib/prompts-repository";
 import type { PromptItem } from "@/types/prompt";
 
 type PromptDetailClientProps = {
   id: string;
 };
-
-type PromptQueryRow = {
-  id: string;
-  title: string;
-  content: string;
-  category_id: string;
-  tags: string[] | null;
-  published: boolean;
-  created_at: string;
-  updated_at: string;
-  categories?: { name: string } | Array<{ name: string }> | null;
-};
-
-function getCategoryName(row: PromptQueryRow) {
-  if (Array.isArray(row.categories)) {
-    return row.categories[0]?.name ?? "Sans categorie";
-  }
-  return row.categories?.name ?? "Sans categorie";
-}
 
 export function PromptDetailClient({ id }: PromptDetailClientProps) {
   const [prompt, setPrompt] = useState<PromptItem | null>(null);
@@ -36,38 +17,15 @@ export function PromptDetailClient({ id }: PromptDetailClientProps) {
   useEffect(() => {
     async function loadPrompt() {
       try {
-        const supabase = createSupabaseBrowserClient();
-        const { data, error: fetchError } = await supabase
-          .from("prompts")
-          .select("id,title,content,category_id,tags,published,created_at,updated_at,categories(name)")
-          .eq("id", id)
-          .eq("published", true)
-          .maybeSingle();
+        const promptItem = await getPromptById(id);
 
-        if (fetchError) {
-          setError(fetchError.message);
-          setLoading(false);
-          return;
-        }
-
-        if (!data) {
+        if (!promptItem || !promptItem.published) {
           setError("Prompt introuvable.");
           setLoading(false);
           return;
         }
 
-        const row = data as PromptQueryRow;
-        setPrompt({
-          id: row.id,
-          title: row.title,
-          content: row.content,
-          categoryId: row.category_id,
-          category: getCategoryName(row),
-          tags: row.tags ?? [],
-          published: row.published,
-          createdAt: row.created_at,
-          updatedAt: row.updated_at,
-        });
+        setPrompt(promptItem);
         setLoading(false);
       } catch (e: unknown) {
         setError(e instanceof Error ? e.message : "Erreur inconnue");

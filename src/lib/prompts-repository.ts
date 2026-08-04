@@ -1,9 +1,6 @@
 import type { PromptItem } from "@/types/prompt";
-import type { PromptRow } from "@/lib/supa-types";
 import { isLocalPostgresMode } from "@/lib/env";
 import { getPostgresPool } from "@/lib/postgres";
-import { formatSupabaseError } from "@/lib/supabase-error";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 type PromptMutationInput = {
   title: string;
@@ -17,24 +14,6 @@ type PublishedPromptFilters = {
   q?: string;
   category?: string;
 };
-
-function fromRow(row: PromptRow): PromptItem {
-  const categoryName = Array.isArray(row.categories)
-    ? row.categories[0]?.name
-    : row.categories?.name;
-
-  return {
-    id: row.id,
-    title: row.title,
-    content: row.content,
-    categoryId: row.category_id,
-    category: categoryName ?? "Sans categorie",
-    tags: row.tags ?? [],
-    published: row.published,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-  };
-}
 
 function fromLocalRow(row: {
   id: string;
@@ -69,17 +48,7 @@ export async function getAllPrompts(): Promise<PromptItem[]> {
     return result.rows.map((row) => fromLocalRow(row));
   }
 
-  const supabase = createSupabaseAdminClient();
-  const { data, error } = await supabase
-    .from("prompts")
-    .select("id,title,content,category_id,tags,published,created_at,updated_at,categories(name)")
-    .order("updated_at", { ascending: false });
-
-  if (error) {
-    throw new Error(formatSupabaseError("Failed to load prompts", error));
-  }
-
-  return (data ?? []).map((row) => fromRow(row as PromptRow));
+  throw new Error("Supabase mode is no longer supported. Configure DATABASE_URL and use PostgreSQL.");
 }
 
 export async function getPublishedPrompts(
@@ -112,28 +81,7 @@ export async function getPublishedPrompts(
     return result.rows.map((row) => fromLocalRow(row));
   }
 
-  const supabase = createSupabaseAdminClient();
-  let query = supabase
-    .from("prompts")
-    .select("id,title,content,category_id,tags,published,created_at,updated_at,categories(name)")
-    .eq("published", true);
-
-  if (category) {
-    query = query.eq("categories.name", category);
-  }
-
-  if (q) {
-    const escaped = q.replace(/,/g, " ");
-    query = query.or(`title.ilike.%${escaped}%,content.ilike.%${escaped}%`);
-  }
-
-  const { data, error } = await query.order("updated_at", { ascending: false });
-
-  if (error) {
-    throw new Error(formatSupabaseError("Failed to load published prompts", error));
-  }
-
-  return (data ?? []).map((row) => fromRow(row as PromptRow));
+  throw new Error("Supabase mode is no longer supported. Configure DATABASE_URL and use PostgreSQL.");
 }
 
 export async function getPublishedPromptCategories(): Promise<string[]> {
@@ -147,22 +95,7 @@ export async function getPublishedPromptCategories(): Promise<string[]> {
       .filter(Boolean);
   }
 
-  const supabase = createSupabaseAdminClient();
-  const { data, error } = await supabase
-    .from("categories")
-    .select("name,prompts!inner(id)")
-    .eq("prompts.published", true)
-    .order("name", { ascending: true });
-
-  if (error) {
-    throw new Error(formatSupabaseError("Failed to load prompt categories", error));
-  }
-
-  const values = Array.from(
-    new Set((data ?? []).map((item: { name: string }) => String(item.name)).filter(Boolean)),
-  );
-
-  return values;
+  throw new Error("Supabase mode is no longer supported. Configure DATABASE_URL and use PostgreSQL.");
 }
 
 export async function getPromptById(id: string): Promise<PromptItem | null> {
@@ -175,18 +108,7 @@ export async function getPromptById(id: string): Promise<PromptItem | null> {
     return result.rows[0] ? fromLocalRow(result.rows[0]) : null;
   }
 
-  const supabase = createSupabaseAdminClient();
-  const { data, error } = await supabase
-    .from("prompts")
-    .select("id,title,content,category_id,tags,published,created_at,updated_at,categories(name)")
-    .eq("id", id)
-    .maybeSingle();
-
-  if (error) {
-    throw new Error(formatSupabaseError("Failed to load prompt", error));
-  }
-
-  return data ? fromRow(data as PromptRow) : null;
+  throw new Error("Supabase mode is no longer supported. Configure DATABASE_URL and use PostgreSQL.");
 }
 
 export async function createPrompt(input: PromptMutationInput): Promise<void> {
@@ -199,18 +121,7 @@ export async function createPrompt(input: PromptMutationInput): Promise<void> {
     return;
   }
 
-  const supabase = createSupabaseAdminClient();
-  const { error } = await supabase.from("prompts").insert({
-    title: input.title,
-    content: input.content,
-    category_id: input.categoryId,
-    tags: input.tags,
-    published: input.published,
-  });
-
-  if (error) {
-    throw new Error(formatSupabaseError("Failed to create prompt", error));
-  }
+  throw new Error("Supabase mode is no longer supported. Configure DATABASE_URL and use PostgreSQL.");
 }
 
 export async function updatePrompt(id: string, input: PromptMutationInput): Promise<void> {
@@ -223,22 +134,7 @@ export async function updatePrompt(id: string, input: PromptMutationInput): Prom
     return;
   }
 
-  const supabase = createSupabaseAdminClient();
-  const { error } = await supabase
-    .from("prompts")
-    .update({
-      title: input.title,
-      content: input.content,
-      category_id: input.categoryId,
-      tags: input.tags,
-      published: input.published,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", id);
-
-  if (error) {
-    throw new Error(formatSupabaseError("Failed to update prompt", error));
-  }
+  throw new Error("Supabase mode is no longer supported. Configure DATABASE_URL and use PostgreSQL.");
 }
 
 export async function deletePrompt(id: string): Promise<void> {
@@ -248,10 +144,5 @@ export async function deletePrompt(id: string): Promise<void> {
     return;
   }
 
-  const supabase = createSupabaseAdminClient();
-  const { error } = await supabase.from("prompts").delete().eq("id", id);
-
-  if (error) {
-    throw new Error(formatSupabaseError("Failed to delete prompt", error));
-  }
+  throw new Error("Supabase mode is no longer supported. Configure DATABASE_URL and use PostgreSQL.");
 }

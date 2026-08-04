@@ -1,0 +1,17 @@
+services:
+  postgres13:
+    image: postgres:13
+    container_name: prompt-library-postgres13
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: prompt_library
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres13_data:/var/lib/postgresql/data
+      - ./supabase/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+
+volumes:
+  postgres13_data:

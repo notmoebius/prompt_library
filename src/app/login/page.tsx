@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { loginAction } from "@/app/auth/actions";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,18 +17,10 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      const supabase = createSupabaseBrowserClient();
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (signInError) {
-        setError(signInError.message);
-        setLoading(false);
-        return;
-      }
-
+      const form = new FormData();
+      form.set("email", email);
+      form.set("password", password);
+      await loginAction(form);
       router.push("/admin/prompts");
       router.refresh();
     } catch (e: unknown) {

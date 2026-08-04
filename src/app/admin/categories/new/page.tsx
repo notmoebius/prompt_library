@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { createCategory } from "@/lib/categories-repository";
 import { toSlug } from "@/lib/slug";
 
 export default function NewCategoryPage() {
@@ -16,11 +16,7 @@ export default function NewCategoryPage() {
       const description = String(formData.get("description") ?? "").trim() || null;
       const slug = toSlug(name);
 
-      const supabase = createSupabaseBrowserClient();
-      const { error: createError } = await supabase
-        .from("categories")
-        .insert({ name, slug, description });
-      if (createError) throw createError;
+      await createCategory({ name, slug, description });
 
       router.push("/admin/categories");
     } catch (e: unknown) {
